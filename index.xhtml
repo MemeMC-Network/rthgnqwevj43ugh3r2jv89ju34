@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EAG - Hub</title>
+<meta name="theme-color" content="#0d0b09"/>
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/styles.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+<link rel="icon" type="image/x-icon" href="https://www.ixl.com/favicon.ico" />
+<script src="test/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/access.js"></script>
+<script src="js/library.js"></script>
+<script src="js/hub-tools.js"></script>
+</head>
+<body class="fade-in">
+<section id="accessGate" class="access-gate">
+  <div class="announcement">
+    <span class="announcement-text">📢</span>
+    <span>District introduced new block method, I will have to redo most of the code, the website won't work for the next couple of days.</span>
+  </div>
+  <form id="accessForm" class="access-card">
+    <span class="access-eyebrow">EAG access</span>
+    <h1 class="access-title">Game Hub</h1>
+    <p>Enter your access password to unlock the catalog on this device.</p>
+
+    <div class="access-field">
+      <label class="sr-only" for="accessPassword">Access password</label>
+      <input id="accessPassword" class="access-input" type="password" autocomplete="off" placeholder="Access password" required="required" />
+      <button id="togglePassword" class="access-link-button" type="button" aria-label="Show password" aria-pressed="false">
+        <i id="toggleIcon" class="fas fa-eye"></i>
+      </button>
+    </div>
+
+    <button id="accessSubmit" class="admin-button" type="submit">Unlock Game Hub</button>
+
+    <div class="access-divider">or</div>
+    <div class="access-link-row">
+      <button id="showRequestForm" class="access-link-button-1" type="button">Request access</button>
+      <button id="showResetForm" class="access-link-button-1" type="button">Reset password</button>
+    </div>
+
+    <div id="accessRequestPanel" class="access-request-panel" hidden="hidden">
+      <div id="accessRequestForm" class="access-request-form">
+        <h2>Ask for a password</h2>
+        <label class="sr-only" for="requestIdNumber">ID or name</label>
+        <input id="requestIdNumber" type="text" maxlength="100" placeholder="ID / name" />
+        <label class="sr-only" for="requestReason">Reason for requesting access</label>
+        <textarea id="requestReason" maxlength="1000" placeholder="Reason for requesting access"></textarea>
+        <label class="sr-only" for="requestContact">Extra info</label>
+        <input id="requestContact" type="text" maxlength="200" placeholder="Extra info (class, teacher, contact)" />
+        <button id="submitRequest" class="nav-button" type="button">Submit request</button>
+        <button id="cancelRequest" class="access-link-button" type="button">Cancel</button>
+        <p id="requestResult" class="access-request-result" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div id="accessResetPanel" class="access-request-panel" hidden="hidden">
+      <div id="accessResetForm" class="access-request-form">
+        <h2>Reset your password</h2>
+        <p class="access-reset-note">Enter the ID # or label attached to your access password, plus the current password. An admin must approve the new password; approval unbinds the linked device and signs out old sessions.</p>
+        <label class="sr-only" for="resetIdNumber">ID number</label>
+        <input id="resetIdNumber" type="text" maxlength="100" placeholder="ID #" autocomplete="off" />
+        <label class="sr-only" for="resetOldPassword">Old password</label>
+        <input id="resetOldPassword" type="password" maxlength="200" placeholder="Old password" autocomplete="current-password" />
+        <label class="sr-only" for="resetNewPassword">New password</label>
+        <input id="resetNewPassword" type="password" maxlength="72" placeholder="New password (8-72 characters)" autocomplete="new-password" />
+        <button id="submitReset" class="nav-button" type="button">Send reset request</button>
+        <button id="cancelReset" class="access-link-button" type="button">Cancel</button>
+        <p id="resetResult" class="access-request-result" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- <p class="access-fineprint">Access is tied to this device. Only a session token is kept locally.</p> -->
+  </form>
+  <p id="accessError" class="access-error" aria-live="polite"></p>
+</section>
+
+<main id="hubApp" hidden="hidden">
+  <div class="announcement" id="announcementBar" hidden="hidden">
+    <span class="announcement-text">📢</span>
+    <span id="announcementMessage"></span>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">EAG</span>
+        <div>
+          <h1>Game Hub</h1>
+          <p class="brand-sub">v1.0.7 &#183; unlocked on this device</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-side">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Session active</span>
+        </div>
+        <div class="hub-settings">
+          <button id="hubSettingsButton" class="icon-button" type="button" aria-label="Hub settings" aria-expanded="false" aria-controls="hubSettingsPanel">
+            <svg class="gear-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/>
+              <circle cx="16" cy="7" r="2.2"/>
+              <circle cx="8" cy="17" r="2.2"/>
+            </svg>
+          </button>
+          <div id="hubSettingsPanel" class="settings-panel" hidden="hidden">
+            <p class="settings-head">Settings</p>
+            <label class="settings-row" for="artworkToggle">
+              <span>
+                <span class="settings-label">Game artwork</span>
+                <span class="settings-note">Show cover icons. Off lists names only.</span>
+              </span>
+              <input id="artworkToggle" class="settings-switch" type="checkbox" checked="checked" />
+            </label>
+            <p class="settings-head settings-head--spaced">Theme</p>
+            <div id="hubThemeGrid" class="theme-grid" role="group" aria-label="Theme"></div>
+            <p class="settings-head settings-head--spaced">Accent</p>
+            <div id="hubAccentGrid" class="accent-grid" role="group" aria-label="Accent colour"></div>
+            <p class="settings-head settings-head--spaced">Background</p>
+            <div id="hubPatternGroup" class="segmented is-wide" role="group" aria-label="Background pattern"></div>
+            <p class="settings-head settings-head--spaced">Layout</p>
+            <div class="settings-sub">
+              <span class="settings-mini-label">Tiles</span>
+              <div id="densityGroup" class="segmented" role="group" aria-label="Tile density">
+                <button class="segment is-active" data-density="cozy" type="button" aria-pressed="true">Cozy</button>
+                <button class="segment" data-density="dense" type="button" aria-pressed="false">Dense</button>
+              </div>
+            </div>
+            <label class="settings-row settings-row--compact" for="spotlightToggle">
+              <span>
+                <span class="settings-label">Show spotlight</span>
+                <span class="settings-note">The daily pick above the shelf.</span>
+              </span>
+              <input id="spotlightToggle" class="settings-switch" type="checkbox" checked="checked" />
+            </label>
+            <p class="settings-head settings-head--spaced">Recently played</p>
+            <label class="settings-row" for="recentToggle">
+              <span>
+                <span class="settings-label">Show the rail</span>
+                <span class="settings-note">The pick-up-where-you-left-off strip.</span>
+              </span>
+              <input id="recentToggle" class="settings-switch" type="checkbox" checked="checked" />
+            </label>
+            <div class="settings-sub">
+              <span class="settings-mini-label">Size</span>
+              <div id="recentSizeGroup" class="segmented" role="group" aria-label="Recent rail size">
+                <button class="segment is-active" data-size="compact" type="button" aria-pressed="true">Compact</button>
+                <button class="segment" data-size="roomy" type="button" aria-pressed="false">Roomy</button>
+              </div>
+            </div>
+            <div class="settings-sub">
+              <span class="settings-mini-label">Items</span>
+              <div id="recentLimitGroup" class="segmented" role="group" aria-label="Recent items shown">
+                <button class="segment" data-limit="4" type="button" aria-pressed="false">4</button>
+                <button class="segment is-active" data-limit="6" type="button" aria-pressed="true">6</button>
+                <button class="segment" data-limit="8" type="button" aria-pressed="false">8</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="spotlight" id="spotlight" aria-label="Spotlight" hidden="hidden">
+    <div class="game-art spotlight-art" id="spotlightArt" data-tone="0" aria-hidden="true">
+      <img id="spotlightCover" class="game-art-image" alt="" hidden="hidden" />
+      <span class="game-art-letter" id="spotlightInitials">?</span>
+      <span class="spotlight-tag">Today&#8217;s pick</span>
+    </div>
+    <div class="spotlight-body">
+      <p class="spotlight-eyebrow">On the shelf &#183; <span id="spotlightCategory">game</span></p>
+      <h2 class="spotlight-title" id="spotlightTitle">Fresh pick</h2>
+      <p class="spotlight-copy">One game chosen for today. Play it, or roll the shelf again.</p>
+      <div class="spotlight-actions">
+        <button id="spotlightPlay" class="admin-button" type="button">Play now</button>
+        <button id="spotlightShuffle" class="hub-tool-button" type="button">Shuffle instead</button>
+      </div>
+    </div>
+    <dl class="spotlight-facts">
+      <div class="fact"><dt>Games</dt><dd id="factGames">0</dd></div>
+      <div class="fact"><dt>Saved</dt><dd id="factSaved">0</dd></div>
+      <div class="fact"><dt>Categories</dt><dd id="factCategories">0</dd></div>
+    </dl>
+  </section>
+
+  <div class="hub-bar">
+    <div class="game-search">
+      <label class="sr-only" for="gameSearch">Search games</label>
+      <span class="search-key" aria-hidden="true">/</span>
+      <input id="gameSearch" type="search" placeholder="Search the shelf..." autocomplete="off" />
+      <button id="clearSearch" class="search-clear" type="button" aria-label="Clear search" hidden="hidden">&#215;</button>
+    </div>
+    <div class="sort-wrap">
+      <label for="gameSort">Sort</label>
+      <select id="gameSort">
+        <option value="default">Admin order</option>
+        <option value="az">A to Z</option>
+        <option value="za">Z to A</option>
+        <option value="recent">Recently played</option>
+        <option value="played">Most played</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="recent is-compact" id="recentRail" aria-label="Recently played" hidden="hidden">
+    <div class="recent-head-row">
+      <p class="recent-head">Pick up where you left off</p>
+      <div class="recent-nav" id="recentNav">
+        <button id="recentPrev" class="recent-scroll" type="button" aria-label="Scroll recently played left" title="Scroll left">&#8249;</button>
+        <button id="recentNext" class="recent-scroll" type="button" aria-label="Scroll recently played right" title="Scroll right">&#8250;</button>
+      </div>
+    </div>
+    <div class="recent-list" id="recentList"></div>
+  </section>
+
+  <nav class="game-categories" id="gameCategories" aria-label="Game categories"></nav>
+
+  <div class="game-gallery" id="gameGallery"></div>
+
+  <p id="noGamesMessage" class="no-games-message" hidden="hidden">Nothing matches that search. Try a shorter word or another category.</p>
+  <p class="no-games-message is-note">Some games take a while to load and may stutter on slower machines.</p>
+
+  <div class="hub-tools">
+    <button id="continueGame" class="hub-tool-button is-continue" type="button" hidden="hidden">Continue</button>
+    <button id="favoritesOnly" class="hub-tool-button" type="button" aria-pressed="false">&#9734; Favourites</button>
+    <button id="randomGameButton" class="hub-tool-button" type="button">Shuffle a game</button>
+    <button id="clearRecent" class="hub-tool-button is-plain" type="button" hidden="hidden">Clear history</button>
+    <span id="catalogStatus" class="catalog-status" aria-live="polite"></span>
+    <span id="hubStats" class="hub-stats"></span>
+  </div>
+
+  <p class="shortcuts"><kbd>/</kbd> search &#183; <kbd>R</kbd> shuffle &#183; <kbd>C</kbd> continue &#183; <kbd>Esc</kbd> clear</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EAG - Player</title>
+<meta name="theme-color" content="#0d0b09"/>
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="icon" type="image/x-icon" href="https://www.ixl.com/favicon.ico" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/library.js"></script>
+
+<!-- Por un juego GTA 5 y otra juegos -->
+<script src="coi-serviceworker.js"></script>
+
+</head>
+<body>
+    <div class="player-head">
+        <p class="player-breadcrumb"><a href="index.xhtml">Hub</a> <span aria-hidden="true">/</span> now playing</p>
+        <div class="player-title-row">
+            <h1 id="currentGameTitle">Loading game...</h1>
+            <div class="player-head-actions">
+                <button id="favoriteGame" class="icon-button" type="button" aria-pressed="false" aria-label="Save game to favourites" title="Save to favourites">&#9734;</button>
+                <div class="theme-picker">
+                    <button id="playerThemeButton" class="icon-button theme-button" type="button" aria-label="Change theme" aria-expanded="false" aria-controls="playerThemePanel" title="Theme">
+                        <span class="palette-dot" aria-hidden="true"></span>
+                    </button>
+                    <div id="playerThemePanel" class="settings-panel theme-panel" hidden="hidden">
+                        <p class="settings-head">Theme</p>
+                        <div id="playerThemeGrid" class="theme-grid" role="group" aria-label="Theme"></div>
+                        <p class="settings-head settings-head--spaced">Accent</p>
+                        <div id="playerAccentGrid" class="accent-grid" role="group" aria-label="Accent colour"></div>
+                        <p class="settings-head settings-head--spaced">Background</p>
+                        <div id="playerPatternGroup" class="segmented is-wide" role="group" aria-label="Background pattern"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="button-container">
+        <button class="nav-button" type="button" onclick="goBack()">&#8592; Hub</button>
+
+        <div class="player-meta">
+            <span id="gameCategory" class="player-chip" hidden="hidden"></span>
+            <span id="gamePlaytime" class="player-chip is-quiet" hidden="hidden"></span>
+            <span id="gameStatus" class="game-status" aria-live="polite">Preparing...</span>
+        </div>
+
+        <div class="player-actions">
+            <span id="playTimer" class="play-timer" title="Time in this game">00:00</span>
+            <button id="shuffleGame" class="hub-tool-button" type="button" title="Open a random game">Shuffle</button>
+            <button id="reloadGame" class="player-tool-button" type="button" aria-label="Reload game" title="Reload (R)">&#10227;</button>
+            <button id="theaterToggle" class="nav-button" type="button" aria-pressed="false" title="Theater mode (T)">Theater</button>
+            <button class="nav-button" type="button" onclick="toggleFullScreen()" title="Fullscreen (F)">Fullscreen</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <iframe id="gameFrame" src="" frameborder="0" allow="cross-origin-isolated; autoplay; fullscreen; picture-in-picture; pointer-lock; keyboard-map; gamepad; clipboard-write; clipboard-read" referrerpolicy="no-referrer"></iframe>
+    </div>
+
+    <button id="exitTheater" class="nav-button theater-exit" type="button" title="Exit theater (T)" hidden="hidden">Exit theater</button>
+
+    <section class="recent player-recent is-compact" id="playerRecent" aria-label="Recently played" hidden="hidden">
+        <p class="recent-head">Jump back in</p>
+        <div class="recent-list" id="playerRecentList"></div>
+    </section>
+
+    <p class="player-footnote"><kbd>F</kbd> fullscreen &#183; <kbd>T</kbd> theater &#183; <kbd>R</kbd> reload &#183; <kbd>Esc</kbd> back to hub</p>
+
+    <footer></footer>
+
+<script src="js/games.js"></script>
+</body>
+</html>
