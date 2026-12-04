@@ -1,40 +1,252 @@
-
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>IXL | Math, Language Arts, Science, Social Studies, and Spanish</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IXL | Math, Language Arts, Science, Social Studies, and Spanish</title>
     <link rel="icon" type="image/x-icon" href="https://www.ixl.com/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <style type="text/css">
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: "Changa One", sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-    <style type="text/css">
-        html, body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: #12100d;
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    #enableScreen {
+      max-width: 520px;
+      padding: 32px;
+    }
+
+    #enableScreen h1 {
+      margin-top: 0;
+    color: #2faeed;
+    }
+
+    #enableScreen p {
+      color: #ccc;
+      line-height: 1.6;
+    }
+
+    #continueButton {
+      padding: 14px 24px;
+      color: #111;
+      background: #2faeed;
+      border: 0px;
+      border-radius: 8px;
+      cursor: pointer;
+      font: 600 16px Arial, sans-serif;
+    }
+
+    #continueButton:hover {
+      background: #73d2ff;
+      transition: all 0.3s ease-in-out;
+      box-shadow: 0 0 10px rgba(47, 174, 237, 0.5);
+    }
+  </style>
+
+  <script type="text/javascript">
+//<![CDATA[
+(function () {
+    "use strict";
+
+    function brickPage() {
+        document.documentElement.innerHTML =
+            "<head>" +
+                "<meta charset=\"UTF-8\" />" +
+                "<title>🤡</title>" +
+                "<style>" +
+                    "html, body {" +
+                        "width: 100%;" +
+                        "height: 100%;" +
+                        "margin: 0;" +
+                        "padding: 0;" +
+                        "background: #000;" +
+                        "overflow: hidden;" +
+                    "}" +
+                    "body {" +
+                        "display: flex;" +
+                        "align-items: center;" +
+                        "justify-content: center;" +
+                        "user-select: none;" +
+                        "-webkit-user-select: none;" +
+                    "}" +
+                    ".clown {" +
+                        "font-size: clamp(5rem, 20vw, 15rem);" +
+                        "line-height: 1;" +
+                    "}" +
+                "</style>" +
+            "</head>" +
+            "<body>" +
+                "<div class=\"clown\" aria-label=\"Page unavailable\">🤡</div>" +
+                "<p style=\"color: #ccc; line-height: 1.6;\">Page unavailable, You can't access this page without real access.</p>" +
+            "</body>";
+        document.documentElement.style.cssText =
+            "width:100%;height:100%;margin:0;background:#000;overflow:hidden;";
+    }
+
+    function decodePathPart(part) {
+        try {
+            return decodeURIComponent(part);
+        } catch (error) {
+            return part;
+        }
+    }
+
+    function isDirectlyInsideRequiredFolder() {
+        const pathParts = window.location.pathname
+            .split("/")
+            .filter(function (part) {
+                return part.length > 0;
+            })
+            .map(decodePathPart);
+        if (pathParts.length < 2) {
+            return false;
         }
 
-        iframe {
-            display: block;
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            border: 0;
+        const fileName = pathParts[pathParts.length - 1];
+        const parentFolder = pathParts[pathParts.length - 2];
+
+        return fileName.toLowerCase() === "openme.xhtml" &&
+               (parentFolder === "! g" || parentFolder.charAt(0) === "!");
+    }
+
+    function escapeAttribute(value) {
+        return value
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    function openGameHub() {
+    const indexUrl = new URL("index.xhtml", window.location.href).href;
+    const popup = window.open("about:blank");
+
+    if (!popup || popup.closed) {
+        brickPage();
+        return;
+    }
+
+    try {
+        popup.document.open();
+        popup.document.write(
+            "<!DOCTYPE html>" +
+            "<html lang=\"en\">" +
+            "<head>" +
+            "<meta charset=\"UTF-8\">" +
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" +
+            "<title>IXL | Math, Language Arts, Science, Social Studies, and Spanish</title>" +
+            "<link rel=\"icon\" type=\"image/x-icon\" href=\"https://www.ixl.com/favicon.ico\">" +
+            "<style>" +
+                "html, body, iframe {" +
+                    "width: 100%;" +
+                    "height: 100%;" +
+                    "margin: 0;" +
+                    "padding: 0;" +
+                    "border: 0;" +
+                    "overflow: hidden;" +
+                "}" +
+            "</style>" +
+            "</head>" +
+            "<body>" +
+            "<iframe src=\"" + escapeAttribute(indexUrl) +
+                "\" title=\"IXL | Math, Language Arts, Science, Social Studies, and Spanish\"></iframe>" +
+            "</body>" +
+            "</html>"
+        );
+        popup.document.close();
+        popup.focus();
+
+        window.close();
+    } catch (error) {
+        try {
+            popup.close();
+        } catch (closeError) {
         }
-    </style>
+
+        brickPage();
+    }
+}
+    if (!isDirectlyInsideRequiredFolder()) {
+        brickPage();
+        return;
+    }
+
+    function showEnableScreen() {
+        const button = document.getElementById("continueButton");
+
+        if (!button) {
+            return;
+        }
+
+        button.addEventListener("click", function () {
+            try {
+                localStorage.setItem("eag-popups-enabled", "true");
+            } catch (error) {
+            }
+
+            openGameHub();
+        });
+    }
+
+    function start() {
+        let popupSetupComplete = false;
+
+        try {
+            popupSetupComplete =
+                localStorage.getItem("eag-popups-enabled") === "true";
+        } catch (error) {
+            popupSetupComplete = false;
+        }
+
+        if (popupSetupComplete) {
+            openGameHub();
+        } else {
+            showEnableScreen();
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+    } else {
+        start();
+    }
+})();
+//]]>
+</script>
 </head>
 
 <body>
-    <iframe
-        src="index.xhtml"
-        title="EAG Hub"
-        allowfullscreen="allowfullscreen">
-    </iframe>
+  <main id="enableScreen">
+    <h1>Enable Popups</h1>
+    <p>
+      Please allow popups for this site, then click the button below.
+    </p>
+    <p>
+      After opening this web page once, you may encounter a no access page.
+      In that case, please click on the enable popups button by the URL bar
+      to continue and never encounter this issue again.
+    </p>
+    <button onclick="window.close()" id="continueButton" type="button">
+      I enabled popups &amp; I read the message above
+    </button>
+  </main>
 </body>
 </html>
