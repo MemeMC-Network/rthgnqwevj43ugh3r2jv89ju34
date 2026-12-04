@@ -66,41 +66,6 @@
 (function () {
     "use strict";
 
-    function brickPage() {
-        document.documentElement.innerHTML =
-            "<head>" +
-                "<meta charset=\"UTF-8\" />" +
-                "<title>🤡</title>" +
-                "<style>" +
-                    "html, body {" +
-                        "width: 100%;" +
-                        "height: 100%;" +
-                        "margin: 0;" +
-                        "padding: 0;" +
-                        "background: #000;" +
-                        "overflow: hidden;" +
-                    "}" +
-                    "body {" +
-                        "display: flex;" +
-                        "align-items: center;" +
-                        "justify-content: center;" +
-                        "user-select: none;" +
-                        "-webkit-user-select: none;" +
-                    "}" +
-                    ".clown {" +
-                        "font-size: clamp(5rem, 20vw, 15rem);" +
-                        "line-height: 1;" +
-                    "}" +
-                "</style>" +
-            "</head>" +
-            "<body>" +
-                "<div class=\"clown\" aria-label=\"Page unavailable\">🤡</div>" +
-                "<p style=\"color: #ccc; line-height: 1.6;\">Page unavailable, You can't access this page without real access.</p>" +
-            "</body>";
-        document.documentElement.style.cssText =
-            "width:100%;height:100%;margin:0;background:#000;overflow:hidden;";
-    }
-
     function decodePathPart(part) {
         try {
             return decodeURIComponent(part);
@@ -109,40 +74,9 @@
         }
     }
 
-    function isDirectlyInsideRequiredFolder() {
-        const pathParts = window.location.pathname
-            .split("/")
-            .filter(function (part) {
-                return part.length > 0;
-            })
-            .map(decodePathPart);
-        if (pathParts.length < 2) {
-            return false;
-        }
-
-        const fileName = pathParts[pathParts.length - 1];
-        const parentFolder = pathParts[pathParts.length - 2];
-
-        return fileName.toLowerCase() === "openme.xhtml" &&
-               (parentFolder === "! g" || parentFolder.charAt(0) === "!");
-    }
-
-    function escapeAttribute(value) {
-        return value
-            .replace(/&/g, "&amp;")
-            .replace(/"/g, "&quot;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
-    }
-
     function openGameHub() {
     const indexUrl = new URL("index.xhtml", window.location.href).href;
     const popup = window.open("about:blank");
-
-    if (!popup || popup.closed) {
-        brickPage();
-        return;
-    }
 
     try {
         popup.document.open();
