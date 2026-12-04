@@ -4,22 +4,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IXL | Math, Language Arts, Science, Social Studies, and Spanish</title>
-    <link rel="icon" type="image/x-icon" href="https://www.ixl.com/favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <title>EAG Hub Launcher</title>
+
   <style type="text/css">
-    html,
-    body {
+    html, body {
       width: 100%;
       height: 100%;
       margin: 0;
       background: #000;
       color: #fff;
-      font-family: "Changa One", sans-serif;
-      font-weight: 400;
-      font-style: normal;
-      user-select: none;
-      -webkit-user-select: none;
+      font-family: Arial, sans-serif;
     }
 
     body {
@@ -36,7 +30,7 @@
 
     #enableScreen h1 {
       margin-top: 0;
-    color: #2faeed;
+      color: #2faeed;
     }
 
     #enableScreen p {
@@ -48,16 +42,20 @@
       padding: 14px 24px;
       color: #111;
       background: #2faeed;
-      border: 0px;
+      border: none;
       border-radius: 8px;
       cursor: pointer;
       font: 600 16px Arial, sans-serif;
+      transition: all 0.3s ease-in-out;
     }
 
     #continueButton:hover {
       background: #73d2ff;
-      transition: all 0.3s ease-in-out;
       box-shadow: 0 0 10px rgba(47, 174, 237, 0.5);
+    }
+
+    #status {
+      color: #ff7777;
     }
   </style>
 
@@ -66,121 +64,77 @@
 (function () {
     "use strict";
 
-    function decodePathPart(part) {
-        try {
-            return decodeURIComponent(part);
-        } catch (error) {
-            return part;
-        }
-    }
-
     function openGameHub() {
-    const indexUrl = new URL("index.xhtml", window.location.href).href;
-    const popup = window.open("about:blank");
+        const indexUrl = new URL(
+            "index.xhtml",
+            window.location.href
+        ).href;
 
-    try {
-        popup.document.open();
-        popup.document.write(
-            "<!DOCTYPE html>" +
-            "<html lang=\"en\">" +
-            "<head>" +
-            "<meta charset=\"UTF-8\">" +
-            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" +
-            "<title>IXL | Math, Language Arts, Science, Social Studies, and Spanish</title>" +
-            "<link rel=\"icon\" type=\"image/x-icon\" href=\"https://www.ixl.com/favicon.ico\">" +
-            "<style>" +
-                "html, body, iframe {" +
-                    "width: 100%;" +
-                    "height: 100%;" +
-                    "margin: 0;" +
-                    "padding: 0;" +
-                    "border: 0;" +
-                    "overflow: hidden;" +
-                "}" +
-            "</style>" +
-            "</head>" +
-            "<body>" +
-            "<iframe src=\"" + escapeAttribute(indexUrl) +
-                "\" title=\"IXL | Math, Language Arts, Science, Social Studies, and Spanish\"></iframe>" +
-            "</body>" +
-            "</html>"
-        );
-        popup.document.close();
-        popup.focus();
+        const status = document.getElementById("status");
 
-        window.close();
-    } catch (error) {
-        try {
-            popup.close();
-        } catch (closeError) {
-        }
-
-        brickPage();
-    }
-}
-    if (!isDirectlyInsideRequiredFolder()) {
-        brickPage();
-        return;
-    }
-
-    function showEnableScreen() {
-        const button = document.getElementById("continueButton");
-
-        if (!button) {
+        if (indexUrl === window.location.href) {
+            status.textContent =
+                "The launcher cannot load itself.";
             return;
         }
 
-        button.addEventListener("click", function () {
-            try {
-                localStorage.setItem("eag-popups-enabled", "true");
-            } catch (error) {
-            }
+        const popup = window.open("", "_blank");
 
-            openGameHub();
-        });
+        if (!popup) {
+            status.textContent =
+                "Popup blocked. Please allow popups and try again.";
+            return;
+        }
+
+        try {
+            popup.opener = null;
+            popup.location.href = indexUrl;
+
+            status.textContent = "";
+        } catch (error) {
+            popup.close();
+
+            status.textContent =
+                "Unable to open the game hub.";
+
+            console.error(error);
+        }
     }
 
     function start() {
-        let popupSetupComplete = false;
+        const button =
+            document.getElementById("continueButton");
 
-        try {
-            popupSetupComplete =
-                localStorage.getItem("eag-popups-enabled") === "true";
-        } catch (error) {
-            popupSetupComplete = false;
-        }
-
-        if (popupSetupComplete) {
-            openGameHub();
-        } else {
-            showEnableScreen();
-        }
+        button.addEventListener("click", openGameHub);
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", start);
+        document.addEventListener(
+            "DOMContentLoaded",
+            start
+        );
     } else {
         start();
     }
 })();
 //]]>
-</script>
+  </script>
 </head>
 
 <body>
   <main id="enableScreen">
-    <h1>Enable Popups</h1>
+    <h1>Open Game Hub</h1>
+
     <p>
-      Please allow popups for this site, then click the button below.
+      Please allow popups for this site,
+      then click the button below.
     </p>
-    <p>
-      After opening this web page once, you may encounter a no access page.
-      In that case, please click on the enable popups button by the URL bar
-      to continue and never encounter this issue again.
-    </p>
-    <button onclick="window.close()" id="continueButton" type="button">
-      I enabled popups &amp; I read the message above
+
+    <button id="continueButton" type="button">
+      Open Game Hub
     </button>
+
+    <p id="status"></p>
   </main>
 </body>
 </html>
