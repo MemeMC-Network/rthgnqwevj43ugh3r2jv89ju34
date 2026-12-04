@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Launcher</title>
+    <style type="text/css">
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            background: #12100d;
+            color: #f6f0e4;
+            font-family: "Trebuchet MS", system-ui, sans-serif;
+        }
+        body {
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            text-align: left;
+            background-image:
+                radial-gradient(circle at 1px 1px, rgba(246, 240, 228, 0.05) 1px, transparent 0),
+                radial-gradient(700px 360px at 50% -10%, rgba(255, 106, 61, 0.14), transparent 70%);
+            background-size: 22px 22px, auto;
+            box-sizing: border-box;
+        }
+        .launcher {
+            width: min(380px, 100%);
+            padding: 28px;
+            background: #1b1814;
+            border: 1px solid rgba(246, 240, 228, 0.24);
+            border-radius: 18px;
+        }
+        .launcher p {
+            margin: 0 0 18px;
+            color: #a79d8b;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+        .launcher span {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff6a3d;
+            font-family: "Courier New", monospace;
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+        .launcher h1 {
+            margin: 0 0 10px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        button {
+            width: 100%;
+            padding: 14px 20px;
+            color: #1a0e07;
+            background: #ff6a3d;
+            border: 1px solid #ff6a3d;
+            border-radius: 13px;
+            cursor: pointer;
+            font: 700 15px "Trebuchet MS", system-ui, sans-serif;
+        }
+        button:hover { background: #ff8158; border-color: #ff8158; }
+    </style>
+    <script type="text/javascript">
+    //<![CDATA[
+    (function () {
+        "use strict";
+
+        function escapeAttribute(value) {
+            return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function openAdminPanel() {
+            const popup = window.open("about:blank");
+            if (!popup || popup.closed) return;
+
+            const cssUrl = escapeAttribute(new URL("../css/styles.css", window.location.href).href);
+            const supabaseUrl = escapeAttribute(new URL("../test/supabase.js", window.location.href).href);
+            const configUrl = escapeAttribute(new URL("../js/supabase-config.js", window.location.href).href);
+            const adminScriptUrl = escapeAttribute(new URL("admin.js", window.location.href).href);
+
+            popup.document.open();
+            popup.document.write(
+                "<!DOCTYPE html><html lang=\"en\"><head>" +
+                "<meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" +
+                "<title>Admin</title><link rel=\"stylesheet\" href=\"" + cssUrl + "\">" +
+                "<script src=\"" + supabaseUrl + "\"><" + "/script>" +
+                "<script src=\"" + configUrl + "\"><" + "/script></head>" +
+                "<body class=\"admin-page\">" +
+                "<main class=\"admin-panel\"><h1>Access Passwords</h1>" +
+                "<p class=\"admin-note\">Sign in with your Supabase admin account to manage access and games.</p>" +
+                "<section id=\"adminLoginPanel\"><form id=\"adminLoginForm\" style=\"display:grid;place-items:center;gap:12px;\">" +
+                "<input id=\"adminEmail\" style=\"width:100%;\" type=\"text\" placeholder=\"Admin email or username\" required=\"required\">" +
+                "<input id=\"adminPassword\" style=\"width:100%;\" type=\"password\" placeholder=\"Admin password\" required=\"required\">" +
+                "<button class=\"admin-button\" type=\"submit\">Sign in</button></form></section>" +
+                "<section id=\"adminCreatePanel\" hidden=\"hidden\"><div id=\"adminSummary\" class=\"admin-summary\"></div><div class=\"admin-toolbar\"><button id=\"adminRefresh\" class=\"admin-small-button\" type=\"button\">Refresh data</button><button id=\"adminSignOut\" class=\"admin-small-button\" type=\"button\">Sign out</button></div><form id=\"createCodeForm\">" +
+                "<input id=\"codeLabel\" type=\"text\" placeholder=\"ID # / label (optional)\">" +
+                "<input id=\"newCode\" type=\"text\" minlength=\"8\" placeholder=\"New password\" required=\"required\">" +
+                "<select id=\"codeMode\"><option value=\"single\">One device, unlimited reuse</option><option value=\"infinite\">Unlimited use on every device</option></select>" +
+                "<input id=\"codeExpiry\" type=\"datetime-local\"><button class=\"admin-button\" type=\"submit\">Create password</button></form>" +
+                "<p id=\"adminResult\" aria-live=\"polite\"></p><h2>Announcement</h2><form id=\"announcementForm\"><input id=\"announcementText\" type=\"text\" maxlength=\"160\" placeholder=\"Hub announcement (leave empty to hide it)\"><button class=\"admin-button\" type=\"submit\">Save announcement</button></form><p id=\"announcementStatus\" aria-live=\"polite\"></p><h2>Password Reset Requests</h2><p class='admin-hint'>Approving a reset updates the password, unbinds the linked device, and revokes existing sessions.</p><ul id='passwordResetList' class='admin-game-list'></ul><h2>Access Requests</h2><button id=\"exportRequests\" class=\"admin-small-button\" type=\"button\">Export CSV</button><ul id=\"accessRequestList\" class=\"admin-game-list\"></ul>" +
+                "<h2>Game Catalog</h2><p class=\"admin-hint\">Reorder with the arrows beside a game; the hub lists them top to bottom. A lower sort number also comes first.</p><form id=\"createGameForm\"><input id=\"gameId\" type=\"text\" pattern=\"[A-Za-z0-9_-]+\" placeholder=\"Game ID\" required=\"required\">" +
+                "<input id=\"gameTitle\" type=\"text\" maxlength=\"120\" placeholder=\"Game name\" required=\"required\"><input id=\"gameUrl\" type=\"text\" maxlength=\"2000\" placeholder=\"Game link\" required=\"required\">" +
+                "<input id=\"gameCategory\" type=\"text\" value=\"arcade\" placeholder=\"Categories, comma-separated\"><input id=\"gameSortOrder\" type=\"number\" value=\"0\" title=\"Sort position - lower numbers come first\">" +
+                "<label><input id=\"gameEnabled\" type=\"checkbox\" checked=\"checked\"> Visible in hub</label><button class=\"admin-button\" type=\"submit\">Save game</button>" +
+                "<button id=\"cancelGameEdit\" class=\"admin-secondary-button\" type=\"button\" hidden=\"hidden\">Cancel edit</button></form><ul id=\"gameList\" class=\"admin-game-list\"></ul></section>" +
+                "</main><script src=\"" + adminScriptUrl + "\"><" + "/script></body></html>"
+            );
+            popup.document.close();
+            popup.focus();
+            window.close();
+        }
+
+        window.openEagAdmin = openAdminPanel;
+        window.addEventListener("DOMContentLoaded", openAdminPanel);
+    }());
+    //]]>
+    </script>
+</head>
+<body>
+    <main class="launcher">
+        <span>EAG admin</span>
+        <h1>Admin launcher</h1>
+        <p>Opens the password, announcement and catalog panel in its own window. Sign in with your admin account to continue.</p>
+        <button type="button" onclick="window.openEagAdmin()">Open admin panel</button>
+    </main>
+</body>
+</html>
